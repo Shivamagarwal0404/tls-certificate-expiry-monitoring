@@ -1,0 +1,9 @@
+modules:
+  https_lab:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      tls_config:
+        insecure_skip_verify: true
+

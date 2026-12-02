@@ -1,0 +1,6 @@
+certificate_id,service_name,environment,endpoint_or_file_path,certificate_type,owner,issuer,renewal_method,monitoring_method,criticality,expiry_date,notes
+CERT-001,Public Website,Lab,https://www.example.com,Public,Lab Web Team,Public CA,Certbot,Blackbox Exporter,High,2027-01-15,Illustrative example only
+CERT-002,Vault,Lab,vault.lab.local:8200,Internal,Lab Infrastructure Team,Lab CA,Vault PKI,Blackbox Exporter,High,2027-02-10,Illustrative example only
+CERT-003,Consul,Lab,consul.lab.local:8501,Internal,Lab Infrastructure Team,Lab CA,Manual,x509 Exporter,High,2027-03-20,Illustrative example only
+CERT-004,Nomad,Lab,nomad.lab.local:4646,Internal,Lab Infrastructure Team,Lab CA,Manual,x509 Exporter,Medium,2027-04-12,Illustrative example only
+CERT-005,S3-Compatible Storage,Lab,minio.lab.local:9000,Internal,Lab Storage Team,Lab CA,Manual,Blackbox Exporter,High,2027-05-18,Illustrative example only
