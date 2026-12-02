@@ -1,12 +1,16 @@
 # TLS Certificate Expiry Monitoring
 
-A Docker-based lab project that monitors TLS certificate expiry using Prometheus and Blackbox Exporter, triggers expiry alerts through Alertmanager, and visualizes certificate health in Grafana.
+A Docker-based DevOps lab project that monitors TLS certificate expiry using Prometheus and Blackbox Exporter, triggers expiry alerts through Alertmanager, and visualizes certificate health in Grafana.
+
+**GitHub Repository:** https://github.com/Shivamagarwal0404/tls-certificate-expiry-monitoring
 
 ## 1. Project Overview
 
 Expired TLS certificates can cause service interruptions, failed API requests, and broken secure connections.
 
 This project demonstrates how to monitor TLS certificate expiry and alert engineers before certificates expire.
+
+The monitoring system checks certificate validity, collects metrics, evaluates expiry thresholds, and displays certificate health through a Grafana dashboard.
 
 All endpoints and certificate records are fictional lab examples. This project runs in a personal Ubuntu and Docker environment.
 
@@ -23,8 +27,8 @@ All endpoints and certificate records are fictional lab examples. This project r
                        |
               Certificate Metrics
                        |
-                Alert Rules
-              (21, 7, 1 days)
+                  Alert Rules
+                (21, 7, 1 days)
                        |
                        v
                   Alertmanager
@@ -33,3 +37,278 @@ All endpoints and certificate records are fictional lab examples. This project r
                        |
                        v
                 Visual Monitoring
+```
+
+## 3. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Docker | Containerization |
+| Docker Compose | Multi-container management |
+| Nginx | HTTPS demo endpoint |
+| OpenSSL | TLS certificate generation |
+| Prometheus | Metrics collection and alert evaluation |
+| Blackbox Exporter | HTTPS and certificate monitoring |
+| Alertmanager | Alert management |
+| Grafana | Monitoring dashboard |
+| Ubuntu Linux | Lab environment |
+| Git and GitHub | Version control and project hosting |
+
+## 4. Project Structure
+
+```text
+certificate_valid_project/
+│
+├── alertmanager/
+│   └── alertmanager.yml
+│
+├── alerts/
+│   └── certificate-expiry.yml
+│
+├── blackbox/
+│   └── blackbox.yml
+│
+├── grafana/
+│   └── dashboards/
+│       └── tls-certificate-monitoring.json
+│
+├── inventory/
+│   └── certificates.csv
+│
+├── prometheus/
+│   └── prometheus.yml
+│
+├── runbook/
+│   └── README.md
+│
+├── scripts/
+│   └── setup.sh
+│
+├── tls-demo/
+│   ├── certs/
+│   │   ├── tls-demo.crt
+│   │   └── tls-demo.key
+│   │
+│   └── nginx/
+│       └── default.conf
+│
+├── docker-compose.yml
+├── .gitignore
+└── README.md
+```
+
+## 5. Prerequisites
+
+Before running the project, install:
+
+- Ubuntu Linux
+- Docker Engine
+- Docker Compose
+- OpenSSL
+- Git
+
+Verify installations:
+
+```bash
+docker --version
+docker compose version
+openssl version
+git --version
+```
+
+## 6. Installation and Setup
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Shivamagarwal0404/tls-certificate-expiry-monitoring.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd tls-certificate-expiry-monitoring
+```
+
+Make the setup script executable:
+
+```bash
+chmod +x scripts/setup.sh
+```
+
+Run the setup script:
+
+```bash
+./scripts/setup.sh
+```
+
+The setup script checks required dependencies, generates a self-signed TLS certificate when needed, and starts the monitoring stack using Docker Compose.
+
+Check running containers:
+
+```bash
+docker compose ps
+```
+
+## 7. Access Services
+
+After successful deployment, access the services locally:
+
+| Service | URL |
+|---|---|
+| Grafana | http://localhost:3000 |
+| Prometheus | http://localhost:9090 |
+| Alertmanager | http://localhost:9093 |
+| Blackbox Exporter | http://localhost:9115 |
+| TLS Demo | https://localhost:8443 |
+
+Grafana default username:
+
+```text
+admin
+```
+
+The Grafana password is configured locally and should be changed from its initial/default value.
+
+## 8. TLS Certificate Monitoring
+
+The project uses a self-signed X.509 certificate generated using OpenSSL.
+
+Certificate details:
+
+- Certificate type: Self-signed X.509
+- Algorithm: RSA 2048-bit
+- Validity period: 30 days
+- Common Name: tls-demo
+- Subject Alternative Name: DNS:tls-demo
+
+Certificate expiry is monitored through the Blackbox Exporter metric:
+
+```promql
+probe_ssl_earliest_cert_expiry
+```
+
+Calculate remaining validity in days:
+
+```promql
+(probe_ssl_earliest_cert_expiry - time()) / 86400
+```
+
+## 9. Alert Configuration
+
+Prometheus evaluates certificate expiry rules at three thresholds:
+
+| Alert | Threshold | Severity |
+|---|---|---|
+| TLSCertificateExpiringIn21Days | Less than 21 days | Warning |
+| TLSCertificateExpiringIn7Days | Less than 7 days | Warning |
+| TLSCertificateExpiringIn1Day | Less than 1 day | Critical |
+
+Alertmanager receives and manages alerts generated by Prometheus.
+
+No external notification receiver is configured in this lab.
+
+## 10. Grafana Dashboard
+
+The Grafana dashboard provides visual monitoring of certificate health.
+
+Dashboard panels include:
+
+1. TLS Certificate Days Remaining
+2. TLS Endpoint Health
+3. Active Certificate Expiry Alerts
+
+The dashboard uses Prometheus as its data source.
+
+## 11. Testing and Validation
+
+The following tests were performed in the local lab environment:
+
+- Verified all Docker Compose services were running.
+- Verified TLS endpoint availability using Blackbox Exporter.
+- Checked certificate expiry metrics in Prometheus.
+- Verified the 21-day certificate expiry alert.
+- Confirmed alert delivery from Prometheus to Alertmanager.
+- Verified Grafana dashboard functionality.
+- Stopped the TLS demo container to simulate endpoint failure.
+- Verified the probe returned 0 during the failure.
+- Restarted the TLS demo container and verified endpoint recovery.
+
+Example endpoint health query:
+
+```promql
+probe_success
+```
+
+Expected values:
+
+- 1 = Endpoint is UP.
+- 0 = Endpoint is DOWN.
+
+## 12. Troubleshooting
+
+Check running containers:
+
+```bash
+docker compose ps
+```
+
+View container logs:
+
+```bash
+docker compose logs
+```
+
+View a specific service's logs:
+
+```bash
+docker compose logs prometheus
+docker compose logs blackbox-exporter
+docker compose logs alertmanager
+docker compose logs grafana
+```
+
+Restart the monitoring stack:
+
+```bash
+docker compose restart
+```
+
+Stop the project:
+
+```bash
+docker compose down
+```
+
+## 13. Security and Lab Limitations
+
+- This project uses a self-signed TLS certificate for demonstration.
+- The Blackbox Exporter skips certificate verification for the self-signed lab certificate.
+- TLS private keys and local backup files are excluded from Git using `.gitignore`.
+- All monitoring endpoints and inventory records are fictional lab examples.
+- No company production servers or credentials are used.
+- Mattermost notification delivery is not configured.
+- The x509-certificate-exporter integration is not implemented.
+- Automated certificate renewal is not implemented.
+
+**Important:** The insecure TLS verification setting is only for this controlled lab and must not be used in production.
+
+## 14. Future Enhancements
+
+- Integrate Mattermost or email notifications.
+- Implement x509-certificate-exporter.
+- Add automated certificate renewal.
+- Extend monitoring to Vault, Consul, Nomad, and cloud endpoints.
+- Add production-grade TLS verification.
+
+## 15. Project Status
+
+**Status: Completed — Local Lab Implementation**
+
+The project demonstrates TLS certificate expiry monitoring, Prometheus alert evaluation, Alertmanager integration, Grafana visualization, and endpoint failure/recovery testing.
+
+## 16. Author and Repository
+
+**GitHub:** https://github.com/Shivamagarwal0404
+
+**Project Repository:** https://github.com/Shivamagarwal0404/tls-certificate-expiry-monitoring
