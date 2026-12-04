@@ -1,3 +1,4 @@
+
 services:
   tls-demo:
     image: nginx:alpine
@@ -67,18 +68,9 @@ services:
 
 volumes:
   prometheus-data:
-    external: true
-    name: b7c6536f077463c566946bae7870f0919f3347e99a50fc3cf6ffea2cdeb0f113
-
   alertmanager-data:
-    external: true
-    name: dd3f202d03925453dbbfef62959b827fee86afed3cde377cbba762f5b2ec87e8
-
   grafana-data:
-    external: true
-    name: grafana-data
 
 networks:
   cert-monitor-net:
-    external: true
-    name: cert-monitor-net
+    driver: bridge

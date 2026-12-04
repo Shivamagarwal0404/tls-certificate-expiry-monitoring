@@ -20,10 +20,13 @@ command -v docker >/dev/null 2>&1 || {
 
 mkdir -p "$CERT_DIR"
 
+
 if [ -f "$CERT_FILE" ] && [ -f "$KEY_FILE" ]; then
     echo "Existing TLS certificate found. Keeping it."
-elif [ ! -e "$CERT_FILE" ] && [ ! -e "$KEY_FILE" ]; then
-    echo "Generating self-signed TLS certificate..."
+else
+    echo "Generating a fresh self-signed TLS certificate..."
+
+    rm -f "$CERT_FILE" "$KEY_FILE"
 
     openssl req -x509 -nodes -newkey rsa:2048 \
         -keyout "$KEY_FILE" \
@@ -33,11 +36,8 @@ elif [ ! -e "$CERT_FILE" ] && [ ! -e "$KEY_FILE" ]; then
         -addext "subjectAltName=DNS:tls-demo"
 
     chmod 600 "$KEY_FILE"
-else
-    echo "Error: Certificate and private key are incomplete."
-    echo "Check $CERT_DIR before continuing."
-    exit 1
 fi
+
 
 echo "Starting TLS Certificate Monitoring Lab..."
 docker compose up -d
