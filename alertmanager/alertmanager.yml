@@ -3,8 +3,26 @@ global:
   resolve_timeout: 5m
 
 route:
-  receiver: "default-receiver"
+  receiver: "mattermost"
+
+inhibit_rules:
+  - source_matchers:
+      - alertname="TLSCertificateExpiringIn1Day"
+    target_matchers:
+      - alertname=~"TLSCertificateExpiringIn7Days|TLSCertificateExpiringIn21Days"
+    equal:
+      - instance
+
+  - source_matchers:
+      - alertname="X509CertificateExpiringIn1Day"
+    target_matchers:
+      - alertname=~"X509CertificateExpiringIn7Days|X509CertificateExpiringIn21Days"
+    equal:
+      - filename
 
 receivers:
-  - name: "default-receiver"
-
+  - name: "mattermost"
+    mattermost_configs:
+      - webhook_url_file: /etc/alertmanager/mattermost_webhook_url
+        channel: "devops-alerts"
+        send_resolved: true

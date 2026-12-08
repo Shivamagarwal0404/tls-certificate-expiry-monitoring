@@ -1,0 +1,8 @@
+server:
+  listen: :9793
+
+sources:
+  - kind: file
+    name: tls-demo-certificates
+    paths:
+      - /certs/*.crt

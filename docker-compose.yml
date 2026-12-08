@@ -1,7 +1,7 @@
 
 services:
   tls-demo:
-    image: nginx:alpine
+    image: nginx@sha256:fed7e14be83cbd2661a75cdc5b872d936cf155d46c327084d30b8df19ae88d72
     restart: unless-stopped
     ports:
       - "8443:443"
@@ -12,7 +12,7 @@ services:
       - cert-monitor-net
 
   blackbox-exporter:
-    image: prom/blackbox-exporter:latest
+    image: prom/blackbox-exporter@sha256:ea1c7aa3ef3f307cd03e85f34abb604478ccb90b567fc690da0cd9776da76b13
     restart: unless-stopped
     command:
       - "--config.file=/etc/blackbox_exporter/config.yml"
@@ -24,7 +24,7 @@ services:
       - cert-monitor-net
 
   alertmanager:
-    image: prom/alertmanager:latest
+    image: prom/alertmanager@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c
     restart: unless-stopped
     command:
       - "--config.file=/etc/alertmanager/alertmanager.yml"
@@ -33,11 +33,12 @@ services:
     volumes:
       - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager-data:/alertmanager
+      - ./alertmanager/mattermost_webhook_url:/etc/alertmanager/mattermost_webhook_url:ro
     networks:
       - cert-monitor-net
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
     restart: unless-stopped
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
@@ -47,6 +48,7 @@ services:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./alerts/certificate-expiry.yml:/etc/prometheus/certificate-expiry.yml:ro
       - prometheus-data:/prometheus
+
     depends_on:
       - tls-demo
       - blackbox-exporter
@@ -55,16 +57,43 @@ services:
       - cert-monitor-net
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana@sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf
     restart: unless-stopped
     ports:
       - "3000:3000"
     volumes:
       - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+
     depends_on:
       - prometheus
     networks:
       - cert-monitor-net
+  mattermost:
+    image: mattermost/mattermost-preview@sha256:3de9ec8473ce4c7ddc33abe6fa13bb7087162d404a4fda6f29e7bc0d85c18192
+    restart: unless-stopped
+    ports:
+      - "8065:8065"
+    networks:
+      - cert-monitor-net
+
+  x509-exporter:
+    image: enix/x509-certificate-exporter@sha256:78e37b5ee427d8e14fd8413fa5672ee337ae8ebc01f50a502cab595a2ab7ea2b
+    container_name: x509-exporter
+    restart: unless-stopped
+    ports:
+      - "9793:9793"
+    volumes:
+      - ./x509-exporter/config.yaml:/etc/x509-certificate-exporter/config.yaml:ro
+      - ./tls-demo/certs/tls-demo.crt:/certs/tls-demo.crt:ro
+    command:
+      - --config
+      - /etc/x509-certificate-exporter/config.yaml
+    networks:
+      - cert-monitor-net
+
 
 volumes:
   prometheus-data:

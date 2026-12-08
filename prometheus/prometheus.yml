@@ -3,7 +3,7 @@ global:
 rule_files:
   - "/etc/prometheus/certificate-expiry.yml"
 
- 
+
 alerting:
   alertmanagers:
     - static_configs:
@@ -39,3 +39,7 @@ scrape_configs:
       - target_label: __address__
         replacement: blackbox-exporter:9115
 
+  - job_name: x509-certificate-exporter
+    static_configs:
+      - targets:
+          - x509-exporter:9793

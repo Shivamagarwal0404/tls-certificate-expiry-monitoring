@@ -29,3 +29,46 @@ groups:
           summary: "TLS certificate expires within 1 day"
           description: "Certificate for {{ $labels.instance }} has less than 1 day remaining."
 
+      - alert: X509CertificateExpiringIn21Days
+        expr: (x509_cert_not_after - time()) / 86400 < 21
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk certificate expires within 21 days"
+          description: "Certificate {{ $labels.filename }} has less than 21 days remaining."
+
+      - alert: X509CertificateExpiringIn7Days
+        expr: (x509_cert_not_after - time()) / 86400 < 7
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk certificate expires within 7 days"
+          description: "Certificate {{ $labels.filename }} has less than 7 days remaining."
+
+      - alert: X509CertificateExpiringIn1Day
+        expr: (x509_cert_not_after - time()) / 86400 < 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Disk certificate expires within 1 day"
+          description: "Certificate {{ $labels.filename }} has less than 1 day remaining."
+
+      - alert: X509CertificateExpired
+        expr: x509_cert_expired == 1
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Disk certificate has expired"
+          description: "Certificate {{ $labels.filename }} has expired."
+      - alert: TLSProbeFailure
+        expr: probe_success == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "TLS endpoint is unavailable"
+          description: "TLS probe for {{ $labels.instance }} has failed for more than 5 minutes."

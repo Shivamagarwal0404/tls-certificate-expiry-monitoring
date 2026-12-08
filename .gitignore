@@ -21,3 +21,8 @@ backups/
 # Genrate TLS cerificate locally; never commit certificate files
 tls-demo/certs/
 
+# Mattermost webhook secret
+alertmanager/mattermost_webhook_url
+
+# Local Grafana dashboard backup
+grafana/dashboards/*-v2-backup.json
