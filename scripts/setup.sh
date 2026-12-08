@@ -18,6 +18,11 @@ command -v docker >/dev/null 2>&1 || {
     exit 1
 }
 
+docker compose version >/dev/null 2>&1 || {
+    echo "Error: Docker Compose plugin is required."
+    exit 1
+}
+
 mkdir -p "$CERT_DIR"
 
 
@@ -36,6 +41,27 @@ else
         -addext "subjectAltName=DNS:tls-demo"
 
     chmod 600 "$KEY_FILE"
+fi
+
+
+WEBHOOK_FILE="alertmanager/mattermost_webhook_url"
+
+if [ ! -f "$WEBHOOK_FILE" ]; then
+    echo "Creating local Mattermost webhook placeholder..."
+
+    printf '%s\n' \
+        'http://mattermost:8065/hooks/REPLACE_WITH_WEBHOOK_ID' \
+        > "$WEBHOOK_FILE"
+
+    if [ "$(id -u)" -eq 0 ]; then
+        chown 65534:65534 "$WEBHOOK_FILE"
+        chmod 400 "$WEBHOOK_FILE"
+    else
+        sudo chown 65534:65534 "$WEBHOOK_FILE"
+        sudo chmod 400 "$WEBHOOK_FILE"
+    fi
+
+    echo "Placeholder created. Configure your Mattermost webhook later."
 fi
 
 
