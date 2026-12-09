@@ -28,6 +28,7 @@ services:
     restart: unless-stopped
     command:
       - "--config.file=/etc/alertmanager/alertmanager.yml"
+      - "--cluster.listen-address="
     ports:
       - "9093:9093"
     volumes:
